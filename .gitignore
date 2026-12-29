@@ -1,0 +1,12 @@
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+uploads/*
+!uploads/.gitkeep
+exports/*
+!exports/.gitkeep
