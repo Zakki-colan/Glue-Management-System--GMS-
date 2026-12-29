@@ -1,9 +1,15 @@
 from datetime import date
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 
 from gms.app.common.pagination import PaginatedResponse
 from gms.app.common.response import APIResponse
+from gms.app.common.validation import (
+    clean_text,
+    valid_email,
+    valid_hire_date,
+    valid_phone,
+)
 
 
 class EmployeeDepartmentResponse(BaseModel):
@@ -17,25 +23,74 @@ class EmployeeDepartmentResponse(BaseModel):
 
 
 class EmployeeCreate(BaseModel):
-    employee_code: str
-    first_name: str
-    last_name: str
-    email: str
-    phone: str | None = None
+    employee_code: StrictStr = Field(min_length=1, max_length=35)
+    first_name: StrictStr = Field(min_length=1, max_length=80)
+    last_name: StrictStr = Field(min_length=1, max_length=80)
+    email: StrictStr = Field(max_length=130)
+    phone: StrictStr | None = Field(default=None, pattern=r"\+?[0-9]{7,15}")
     hire_date: date
-    department_id: int
-    designation_id: int
-    password: str
-    role_id: int
+    department_id: StrictInt = Field(gt=0)
+    designation_id: StrictInt = Field(gt=0)
+    password: StrictStr = Field(min_length=4, max_length=50)
+    role_id: StrictInt = Field(gt=0)
+
+    @field_validator("employee_code")
+    @classmethod
+    def validate_employee_code(cls, value: str) -> str:
+        return clean_text(value, "employee_code", max_length=35, uppercase=True)
+
+    @field_validator("first_name", "last_name")
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        return clean_text(value, "name", max_length=80)
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, value: str) -> str:
+        return valid_email(value)
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, value: str | None) -> str | None:
+        return valid_phone(value)
+
+    @field_validator("hire_date")
+    @classmethod
+    def validate_hire_date(cls, value: date) -> date:
+        return valid_hire_date(value)
 
 
 class EmployeeUpdate(BaseModel):
-    first_name: str | None = None
-    last_name: str | None = None
-    email: str | None = None
-    phone: str | None = None
+    first_name: StrictStr | None = Field(default=None, min_length=1, max_length=80)
+    last_name: StrictStr | None = Field(default=None, min_length=1, max_length=80)
+    email: StrictStr | None = Field(default=None, max_length=130)
+    phone: StrictStr | None = Field(default=None, pattern=r"\+?[0-9]{7,15}")
     hire_date: date | None = None
-    department_id: int | None = None
+    department_id: StrictInt | None = Field(default=None, gt=0)
+
+    @field_validator("first_name", "last_name")
+    @classmethod
+    def validate_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        return clean_text(value, "name", max_length=80)
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        return valid_email(value)
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, value: str | None) -> str | None:
+        return valid_phone(value)
+
+    @field_validator("hire_date")
+    @classmethod
+    def validate_hire_date(cls, value: date | None) -> date | None:
+        return valid_hire_date(value) if value is not None else None
 
 
 class EmployeeResponse(BaseModel):

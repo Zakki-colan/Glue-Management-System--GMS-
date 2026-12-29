@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+
 from gms.app.common.pagination import PaginationParams, pagination_params
 from gms.app.dependencies.auth import require_roles
 from gms.app.dependencies.database import get_db
@@ -29,8 +30,9 @@ def add_employee(
     db: Session = Depends(get_db),
     _user: User = Depends(require_roles("admin", "manager")),
 ):
-    
+
     return create_employee(db, employee)
+
 
 @router.get("/", response_model=EmployeeListResponse)
 def list_employees(
@@ -65,8 +67,9 @@ def employee_detail(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Employees can only view their own profile",
         )
-    
+
     return get_employee(db, employee_id)
+
 
 @router.put("/{employee_id}", response_model=EmployeeCreateResponse)
 def edit_employee(
@@ -76,6 +79,7 @@ def edit_employee(
     _user: User = Depends(require_roles("admin", "manager")),
 ):
     return update_employee(db, employee_id, employee_date)
+
 
 @router.delete("/{employee_id}", response_model=EmployeeDeleteResponse)
 def remove_employee(

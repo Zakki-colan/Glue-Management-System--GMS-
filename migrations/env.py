@@ -7,7 +7,6 @@ from gms.app.config.settings import settings
 from gms.app.models import department, designation, employee, user  # noqa: F401
 from gms.app.models.base import Base
 
-
 config = context.config
 
 if config.config_file_name is not None:

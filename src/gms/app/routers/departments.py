@@ -1,10 +1,10 @@
-
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+
+from gms.app.common.pagination import PaginationParams, pagination_params
 from gms.app.dependencies.auth import require_roles
 from gms.app.dependencies.database import get_db
 from gms.app.models.user import User
-from gms.app.common.pagination import PaginationParams, pagination_params
 from gms.app.schemas.department import (
     DepartmentCreate,
     DepartmentCreateResponse,
@@ -12,7 +12,6 @@ from gms.app.schemas.department import (
     DepartmentListResponse,
     DepartmentUpdate,
 )
-
 from gms.app.services.department import (
     activate_department,
     create_department,
@@ -21,7 +20,6 @@ from gms.app.services.department import (
     get_department,
     update_department,
 )
-
 
 router = APIRouter(prefix="/departments", tags=["Departments"])
 
@@ -33,7 +31,7 @@ def create_department_route(
     _user: User = Depends(require_roles("admin", "manager")),
 ):
 
-    return create_department(db,department)
+    return create_department(db, department)
 
 
 @router.get("/", response_model=DepartmentListResponse)
@@ -43,13 +41,15 @@ def list_departments(
 ):
     return get_all_departments(db, pagination)
 
+
 @router.get("/{department_id}", response_model=DepartmentCreateResponse)
 def get_department_route(
     department_id: int,
     db: Session = Depends(get_db),
 ):
-    
+
     return get_department(db, department_id)
+
 
 @router.put("/{department_id}", response_model=DepartmentCreateResponse)
 def update_department_route(
@@ -58,8 +58,9 @@ def update_department_route(
     db: Session = Depends(get_db),
     _user: User = Depends(require_roles("admin", "manager")),
 ):
-    
+
     return update_department(db, department_id, department_data=department)
+
 
 @router.delete("/{department_id}", response_model=DepartmentDeleteResponse)
 def deactivate_department_route(
@@ -67,8 +68,8 @@ def deactivate_department_route(
     db: Session = Depends(get_db),
     _user: User = Depends(require_roles("admin")),
 ):
-    
-    return deactivate_department( db, department_id)
+
+    return deactivate_department(db, department_id)
 
 
 @router.put("/{department_id}/activate", response_model=DepartmentCreateResponse)
