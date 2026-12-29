@@ -13,3 +13,4 @@ class Designation(Base, TimestampMixin):
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
     
     department = relationship("Department", back_populates="designations")
+    employees = relationship("Employee", back_populates="designation")

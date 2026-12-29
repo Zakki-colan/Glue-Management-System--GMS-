@@ -4,6 +4,7 @@ from gms.app.common.response import error_response
 from gms.app.routers.auth import router as auth_router
 from gms.app.routers.employees import router as employees_router
 from gms.app.routers.departments import router as departments_router
+from gms.app.routers.designations import router as designations_router
 
 app = FastAPI(
     title="Glue Management System",
@@ -14,6 +15,7 @@ app = FastAPI(
 app.include_router(auth_router)
 app.include_router(employees_router)
 app.include_router(departments_router)
+app.include_router(designations_router)
 
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):
