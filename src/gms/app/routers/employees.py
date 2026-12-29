@@ -52,7 +52,7 @@ def own_employee_profile( db: Session = Depends(get_db), user: User = Depends(re
 
 def employee_detail( employee_id: int, db: Session = Depends(get_db), user: User = Depends(require_roles("admin", "manager", "employee")),):
 
-    if user.role == "employee" and user.employee_id != employee_id:
+    if user.role.role_name.casefold() == "employee" and user.employee_id != employee_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Employees can only view their own profile",

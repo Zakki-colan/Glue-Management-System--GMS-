@@ -2,12 +2,10 @@ import hashlib
 import secrets
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
-
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError, jwt
 from sqlalchemy.orm import Session
-
 from gms.app.config.settings import settings
 from gms.app.dependencies.database import get_db
 from gms.app.models.user import User
@@ -68,7 +66,7 @@ def create_access_token(user: User) -> str:
     payload = {
         "sub": str(user.id),
         "username": user.username,
-        "role": user.role,
+        "role": user.role.role_name,
         "employee_id": user.employee_id,
         "exp": expires,
     }
@@ -83,8 +81,10 @@ def get_current_user(
 
 
 def require_roles(*roles: str) -> Callable:
+    allowed_roles = {role.casefold() for role in roles}
+
     def role_dependency(user: User = Depends(get_current_user)) -> User:
-        if user.role not in roles:
+        if user.role.role_name.casefold() not in allowed_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Insufficient permissions",

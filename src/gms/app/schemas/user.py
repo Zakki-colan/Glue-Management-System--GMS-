@@ -1,13 +1,13 @@
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field,  field_validator
 
 from gms.app.common.validation import clean_text
 
 
 class UserCreate(BaseModel):
-    username: StrictStr = Field(min_length=2, max_length=70)
-    password: StrictStr = Field(min_length=4, max_length=50)
-    role_id: StrictInt = Field(gt=0)
-    employee_id: StrictInt | None = Field(default=None, gt=0)
+    username: str = Field(min_length=2, max_length=70)
+    password: str = Field(min_length=4, max_length=50)
+    role_id: int = Field(gt=0)
+    employee_id: int | None = Field(default=None, gt=0)
 
     @field_validator("username")
     @classmethod
@@ -16,10 +16,10 @@ class UserCreate(BaseModel):
 
 
 class UserUpdate(BaseModel):
-    username: StrictStr | None = Field(default=None, min_length=2, max_length=70)
-    password: StrictStr | None = Field(default=None, min_length=4, max_length=50)
-    role_id: StrictInt | None = Field(default=None, gt=0)
-    employee_id: StrictInt | None = Field(default=None, gt=0)
+    username: str | None = Field(default=None, min_length=2, max_length=70)
+    password: str | None = Field(default=None, min_length=4, max_length=50)
+    role_id: int | None = Field(default=None, gt=0)
+    employee_id: int | None = Field(default=None, gt=0)
 
     @field_validator("username")
     @classmethod

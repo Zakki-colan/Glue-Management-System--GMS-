@@ -1,15 +1,13 @@
 from datetime import datetime
-
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
-
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from gms.app.common.pagination import PaginatedResponse
 from gms.app.common.response import APIResponse
 from gms.app.common.validation import clean_optional_text, clean_text
 
 
 class DepartmentCreate(BaseModel):
-    department_name: StrictStr = Field(min_length=1, max_length=100)
-    description: StrictStr | None = None
+    department_name: str = Field(min_length=1, max_length=100)
+    description: str | None = None
 
     @field_validator("department_name")
     @classmethod
@@ -23,10 +21,10 @@ class DepartmentCreate(BaseModel):
 
 
 class DepartmentUpdate(BaseModel):
-    department_name: StrictStr | None = Field(
+    department_name: str | None = Field(
         default=None, min_length=1, max_length=100
     )
-    description: StrictStr | None = None
+    description: str | None = None
 
     @field_validator("department_name")
     @classmethod

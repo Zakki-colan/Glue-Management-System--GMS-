@@ -4,7 +4,7 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from gms.app.config.settings import settings
-from gms.app.models import department, designation, employee, user  # noqa: F401
+from gms.app.models import department, designation, employee, role, user  # noqa: F401
 from gms.app.models.base import Base
 
 config = context.config

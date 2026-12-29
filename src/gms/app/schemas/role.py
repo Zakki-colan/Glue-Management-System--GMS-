@@ -1,6 +1,7 @@
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
-
+from datetime import datetime
+from pydantic import BaseModel, ConfigDict, Field,  field_validator
 from gms.app.common.validation import clean_optional_text, clean_text
+from gms.app.common.response import APIResponse
 
 
 def normalize_role_name(value: str | None) -> str | None:
@@ -36,7 +37,7 @@ class RoleCreate(BaseModel):
 class RoleUpdate(BaseModel):
     role_name: str | None = Field(default=None, min_length=3, max_length=80)
     description: str | None = Field(default=None, max_length=240)
-    is_active: StrictBool | None = None
+    is_active: bool | None = None
 
     @field_validator("role_name")
     @classmethod
@@ -57,5 +58,10 @@ class RoleResponse(BaseModel):
     role_name: str
     description: str | None
     is_active: bool
+    created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+RoleCreateResponse = APIResponse[RoleResponse | None]
+RoleListResponse = APIResponse[list[RoleResponse] | None]

@@ -1,19 +1,19 @@
-from pydantic import BaseModel, Field, StrictStr, field_validator
-
-from gms.app.common.validation import clean_text
+from pydantic import BaseModel, Field, field_validator
+from gms.app.common.validation import valid_email
 
 
 class LoginRequest(BaseModel):
-    first_name: StrictStr = Field(min_length=1, max_length=80)
-    password: StrictStr = Field(min_length=4, max_length=50)
+    email: str = Field(max_length=130)
+    password: str = Field(min_length=4, max_length=50)
 
-    @field_validator("first_name")
+    @field_validator("email")
     @classmethod
-    def validate_first_name(cls, value: str) -> str:
-        return clean_text(value, "first_name", max_length=80)
+    def validate_email(cls, value: str) -> str:
+        return valid_email(value)
 
 
 class TokenResponse(BaseModel):
+    role: str
     access_token: str
     token_type: str = "bearer"
 

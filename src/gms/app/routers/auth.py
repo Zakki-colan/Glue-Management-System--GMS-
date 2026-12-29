@@ -11,25 +11,29 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 @router.post("/login")
-def login( data: LoginRequest, db: Session = Depends(get_db),):
+def login(data: dict, db: Session = Depends(get_db),):
+    login_request = LoginRequest.model_validate(data)
     query = db.query(User).join(Employee, Employee.id == User.employee_id)
-    query = query.filter(Employee.first_name.ilike(data.first_name))
+    query = query.filter(Employee.email.ilike(login_request.email))
 
     user = next(
         (
             candidate
             for candidate in query.all()
-            if verify_password(data.password, candidate.password_hash)
+            if verify_password(login_request.password, candidate.password_hash)
         ),
         None,
     )
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid first name or password",
+            detail="Invalid email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    token = TokenResponse(access_token=create_access_token(user))
+    token = TokenResponse(
+        role=user.role.role_name,
+        access_token=create_access_token(user),
+    )
     return success_response(
         message="Login successful",
         data=token.model_dump(),

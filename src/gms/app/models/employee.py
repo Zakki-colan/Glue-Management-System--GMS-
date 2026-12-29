@@ -15,12 +15,16 @@ class Employee(Base, TimestampMixin):
     email: Mapped[str] = mapped_column(String(130), unique=True, nullable=False)
     phone: Mapped[str | None] = mapped_column(String(15), unique=True, nullable=True)
     hire_date: Mapped[date] = mapped_column(Date, nullable=False)
+    role_id: Mapped[int] = mapped_column(
+        ForeignKey("roles.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
     department_id: Mapped[int] = mapped_column( ForeignKey("departments.id"), nullable=False)
     designation_id: Mapped[int | None] = mapped_column(ForeignKey("designations.id"), nullable=True)
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
 
     department = relationship("Department", back_populates="employees")
     designation = relationship("Designation", back_populates="employees")
+    role = relationship("Role", back_populates="employees")
 
     @validates("id")
     def validate_id(self, _key: str, value: int | None) -> int | None:

@@ -12,17 +12,16 @@ from gms.app.dependencies.auth import hash_password
 from gms.app.models.department import Department
 from gms.app.models.designation import Designation
 from gms.app.models.employee import Employee
+from gms.app.models.role import Role
 from gms.app.models.user import User
 from gms.app.schemas.employee import EmployeeCreate, EmployeeUpdate
 
-ROLE_NAMES = {1: "admin", 2: "manager", 3: "employee"}
-
-
 def create_employee(db: Session, employee: EmployeeCreate):
-
-    role = ROLE_NAMES.get(employee.role_id)
+    role = db.query(Role).filter(
+        Role.id == employee.role_id, Role.is_active.is_(True)
+    ).first()
     if role is None:
-        raise HTTPException(status_code=400, detail="Invalid role_id")
+        raise HTTPException(status_code=400, detail="Invalid or inactive role_id")
 
     existing_email = db.query(Employee).filter(Employee.email == employee.email).first()
     if existing_email:
@@ -63,6 +62,7 @@ def create_employee(db: Session, employee: EmployeeCreate):
         email=employee.email,
         phone=employee.phone,
         hire_date=employee.hire_date,
+        role_id=role.id,
         department_id=employee.department_id,
         designation_id=employee.designation_id,
     )
@@ -158,8 +158,30 @@ def update_employee(db: Session, employee_id: int, employee_date: EmployeeUpdate
         if not department:
             raise HTTPException(status_code=404, detail="Department not found")
 
+    if "designation_id" in update_data and update_data["designation_id"] is not None:
+        designation = (
+            db.query(Designation)
+            .filter(Designation.id == update_data["designation_id"])
+            .first()
+        )
+
+        if not designation:
+            raise HTTPException(status_code=404, detail="Designation Not Found")
+
+    if "role_id" in update_data:
+        role = db.query(Role).filter(
+            Role.id == update_data["role_id"], Role.is_active.is_(True)
+        ).first()
+        if not role:
+            raise HTTPException(status_code=400, detail="Invalid or inactive role_id")
+
     for field, value in update_data.items():
         setattr(employee, field, value)
+
+    if "role_id" in update_data:
+        linked_user = db.query(User).filter(User.employee_id == employee_id).first()
+        if linked_user:
+            linked_user.role_id = update_data["role_id"]
 
     db.commit()
     db.refresh(employee)

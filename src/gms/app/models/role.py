@@ -5,6 +5,7 @@ from gms.app.common.validation import clean_optional_text, clean_text, positive_
 from gms.app.models.base import Base, TimestampMixin
 
 if TYPE_CHECKING:
+    from gms.app.models.employee import Employee
     from gms.app.models.user import User
 
 
@@ -17,6 +18,7 @@ class Role(Base, TimestampMixin):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     users: Mapped[list[User]] = relationship("User", back_populates="role")
+    employees: Mapped[list["Employee"]] = relationship("Employee", back_populates="role")
 
     @validates("id")
     def validate_id(self, _key: str, value: int | None) -> int | None:

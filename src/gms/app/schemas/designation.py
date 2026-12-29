@@ -1,7 +1,5 @@
 from datetime import datetime
-
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
-
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from gms.app.common.pagination import PaginatedResponse
 from gms.app.common.response import APIResponse
 from gms.app.common.validation import clean_optional_text, clean_text
@@ -18,9 +16,9 @@ class DesignationDepartmentResponse(BaseModel):
 
 
 class DesignationCreate(BaseModel):
-    designation_name: StrictStr = Field(min_length=1, max_length=100)
-    description: StrictStr | None = None
-    departmant_id: StrictInt = Field(gt=0)
+    designation_name: str = Field(min_length=1, max_length=100)
+    description: str | None = None
+    departmant_id: int = Field(gt=0)
 
     @field_validator("designation_name")
     @classmethod
@@ -34,11 +32,11 @@ class DesignationCreate(BaseModel):
 
 
 class DesignationUpdate(BaseModel):
-    designation_name: StrictStr | None = Field(
+    designation_name: str | None = Field(
         default=None, min_length=1, max_length=100
     )
-    description: StrictStr | None = None
-    departmant_id: StrictInt | None = Field(default=None, gt=0)
+    description: str | None = None
+    departmant_id: int | None = Field(default=None, gt=0)
 
     @field_validator("designation_name")
     @classmethod

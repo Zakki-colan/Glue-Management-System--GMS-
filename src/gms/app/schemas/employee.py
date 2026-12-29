@@ -1,7 +1,5 @@
 from datetime import date
-
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
-
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from gms.app.common.pagination import PaginatedResponse
 from gms.app.common.response import APIResponse
 from gms.app.common.validation import (
@@ -23,16 +21,16 @@ class EmployeeDepartmentResponse(BaseModel):
 
 
 class EmployeeCreate(BaseModel):
-    employee_code: StrictStr = Field(min_length=1, max_length=35)
-    first_name: StrictStr = Field(min_length=1, max_length=80)
-    last_name: StrictStr = Field(min_length=1, max_length=80)
-    email: StrictStr = Field(max_length=130)
-    phone: StrictStr | None = Field(default=None, pattern=r"\+?[0-9]{7,15}")
+    employee_code: str = Field(min_length=1, max_length=35)
+    first_name: str = Field(min_length=1, max_length=80)
+    last_name: str = Field(min_length=1, max_length=80)
+    email: str = Field(max_length=130)
+    phone: str | None = Field(default=None, pattern=r"\+?[0-9]{7,15}")
     hire_date: date
-    department_id: StrictInt = Field(gt=0)
-    designation_id: StrictInt = Field(gt=0)
-    password: StrictStr = Field(min_length=4, max_length=50)
-    role_id: StrictInt = Field(gt=0)
+    department_id: int = Field(gt=0)
+    designation_id: int = Field(gt=0)
+    password: str = Field(min_length=4, max_length=50)
+    role_id: int = Field(gt=0)
 
     @field_validator("employee_code")
     @classmethod
@@ -61,12 +59,14 @@ class EmployeeCreate(BaseModel):
 
 
 class EmployeeUpdate(BaseModel):
-    first_name: StrictStr | None = Field(default=None, min_length=1, max_length=80)
-    last_name: StrictStr | None = Field(default=None, min_length=1, max_length=80)
-    email: StrictStr | None = Field(default=None, max_length=130)
-    phone: StrictStr | None = Field(default=None, pattern=r"\+?[0-9]{7,15}")
+    first_name: str | None = Field(default=None, min_length=1, max_length=80)
+    last_name: str | None = Field(default=None, min_length=1, max_length=80)
+    email: str | None = Field(default=None, max_length=130)
+    phone: str | None = Field(default=None, pattern=r"\+?[0-9]{7,15}")
     hire_date: date | None = None
-    department_id: StrictInt | None = Field(default=None, gt=0)
+    department_id: int | None = Field(default=None, gt=0)
+    designation_id: int | None = Field(default=None, gt=0)
+    role_id: int | None = Field(default=None ,gt=0)
 
     @field_validator("first_name", "last_name")
     @classmethod
@@ -104,6 +104,8 @@ class EmployeeResponse(BaseModel):
     phone: str | None
     hire_date: date
     department: EmployeeDepartmentResponse
+    designation_id: int | None
+    role_id: int
     is_active: bool
 
 
