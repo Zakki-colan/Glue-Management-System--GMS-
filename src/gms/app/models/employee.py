@@ -1,16 +1,7 @@
 from datetime import date
-
 from sqlalchemy import Date, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-
-from gms.app.common.validation import (
-    clean_text,
-    positive_int,
-    strict_bool,
-    valid_email,
-    valid_hire_date,
-    valid_phone,
-)
+from gms.app.common.validation import  clean_text, positive_int, strict_bool, valid_email, valid_hire_date, valid_phone
 from gms.app.models.base import Base, TimestampMixin
 
 
@@ -24,12 +15,8 @@ class Employee(Base, TimestampMixin):
     email: Mapped[str] = mapped_column(String(130), unique=True, nullable=False)
     phone: Mapped[str | None] = mapped_column(String(15), unique=True, nullable=True)
     hire_date: Mapped[date] = mapped_column(Date, nullable=False)
-    department_id: Mapped[int] = mapped_column(
-        ForeignKey("departments.id"), nullable=False
-    )
-    designation_id: Mapped[int | None] = mapped_column(
-        ForeignKey("designations.id"), nullable=True
-    )
+    department_id: Mapped[int] = mapped_column( ForeignKey("departments.id"), nullable=False)
+    designation_id: Mapped[int | None] = mapped_column(ForeignKey("designations.id"), nullable=True)
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
 
     department = relationship("Department", back_populates="employees")

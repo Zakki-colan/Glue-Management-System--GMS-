@@ -1,12 +1,6 @@
 from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-
-from gms.app.common.validation import (
-    clean_optional_text,
-    clean_text,
-    positive_int,
-    strict_bool,
-)
+from gms.app.common.validation import  clean_optional_text, clean_text, positive_int, strict_bool
 from gms.app.models.base import Base, TimestampMixin
 
 
@@ -14,9 +8,7 @@ class Designation(Base, TimestampMixin):
     __tablename__ = "designations"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    designation_name: Mapped[str] = mapped_column(
-        String(100), unique=True, nullable=False
-    )
+    designation_name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     department_id: Mapped[int] = mapped_column(ForeignKey("departments.id"))
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
@@ -38,7 +30,9 @@ class Designation(Base, TimestampMixin):
 
     @validates("department_id")
     def validate_department_id(self, _key: str, value: int) -> int:
-        return positive_int(value, "department_id")
+        department_id = positive_int(value, "department_id")
+        assert department_id is not None
+        return department_id
 
     @validates("is_active")
     def validate_is_active(self, _key: str, value: bool) -> bool:

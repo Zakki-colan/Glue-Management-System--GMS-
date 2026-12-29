@@ -1,14 +1,7 @@
 from typing import TYPE_CHECKING
-
 from sqlalchemy import Boolean, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-
-from gms.app.common.validation import (
-    clean_optional_text,
-    clean_text,
-    positive_int,
-    strict_bool,
-)
+from gms.app.common.validation import clean_optional_text, clean_text, positive_int, strict_bool
 from gms.app.models.base import Base, TimestampMixin
 
 if TYPE_CHECKING:

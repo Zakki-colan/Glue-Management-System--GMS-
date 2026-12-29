@@ -1,22 +1,13 @@
 from sqlalchemy import String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
-
-from gms.app.common.validation import (
-    clean_optional_text,
-    clean_text,
-    positive_int,
-    strict_bool,
-)
+from gms.app.common.validation import  clean_optional_text, clean_text, positive_int, strict_bool
 from gms.app.models.base import Base, TimestampMixin
-
 
 class Department(Base, TimestampMixin):
     __tablename__ = "departments"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    department_name: Mapped[str] = mapped_column(
-        String(100), unique=True, nullable=False
-    )
+    department_name: Mapped[str] = mapped_column( String(100), unique=True, nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
 

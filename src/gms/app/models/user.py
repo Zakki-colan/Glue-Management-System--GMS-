@@ -13,12 +13,8 @@ class User(Base, TimestampMixin):
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     username: Mapped[str] = mapped_column(String(70), unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(240), nullable=False)
-    role_id: Mapped[int] = mapped_column(
-        ForeignKey("roles.id", ondelete="RESTRICT"), nullable=False, index=True
-    )
-    employee_id: Mapped[int | None] = mapped_column(
-        ForeignKey("employees.id"), unique=True, nullable=True
-    )
+    role_id: Mapped[int] = mapped_column( ForeignKey("roles.id", ondelete="RESTRICT"), nullable=False, index=True)
+    employee_id: Mapped[int | None] = mapped_column(ForeignKey("employees.id"), unique=True, nullable=True )
 
     role: Mapped[Role] = relationship("Role", back_populates="users")
 
