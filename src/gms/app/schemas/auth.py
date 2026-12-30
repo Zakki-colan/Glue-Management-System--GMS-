@@ -33,12 +33,8 @@ class LoginResponse(BaseModel):
     token_type: str = "bearer"
 
 
-class RoleUpdateRequest(BaseModel):
-    role_id: int = Field(gt=0)
-
-
 class RefreshTokenRequest(BaseModel):
-    refresh_token: str = Field(min_length=20)
+    refresh_token: str = Field(min_length=5)
 
 
 class LogoutRequest(BaseModel):

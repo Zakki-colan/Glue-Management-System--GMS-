@@ -65,9 +65,6 @@ def create_access_token(user: User) -> str:
     )
     payload = {
         "sub": str(user.id),
-        "username": user.username,
-        "role": user.role.role_name,
-        "employee_id": user.employee_id,
         "exp": expires,
     }
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)

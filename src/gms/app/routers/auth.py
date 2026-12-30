@@ -5,24 +5,12 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 from gms.app.common.response import success_response
-from gms.app.dependencies.auth import (
-    create_access_token,
-    verify_password,
-)
+from gms.app.dependencies.auth import create_access_token, verify_password
 from gms.app.dependencies.database import get_db
 from gms.app.models.employee import Employee
 from gms.app.models.refresh_token import RefreshToken
-from gms.app.models.role import Role
 from gms.app.models.user import User
-from gms.app.permissions.dependencies import (
-    get_current_super_admin,
-)
-from gms.app.schemas.auth import (
-    LoginRequest,
-    LogoutRequest,
-    RefreshTokenRequest,
-    RoleUpdateRequest,
-)
+from gms.app.schemas.auth import LoginRequest, LogoutRequest, RefreshTokenRequest
 from gms.app.config.settings import settings
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -73,8 +61,8 @@ def _user_data(user: User) -> dict:
 
 
 @router.post("/login")
-def login(data: dict, db: Session = Depends(get_db),):
-    login_request = LoginRequest.model_validate(data)
+def login(login_request: LoginRequest, db: Session = Depends(get_db)):
+
     identifier = login_request.email.strip().casefold()
     query = db.query(User).outerjoin(Employee, Employee.id == User.employee_id)
     query = query.filter(
@@ -118,8 +106,7 @@ def refresh(data: RefreshTokenRequest, db: Session = Depends(get_db)):
         db.query(RefreshToken)
         .filter(RefreshToken.token_hash == token_hash)
         .with_for_update()
-        .first()
-    )
+        .first())
     if not stored:
         raise HTTPException(status_code=401, detail="Invalid refresh token")
     now = datetime.now(UTC)
@@ -138,8 +125,7 @@ def refresh(data: RefreshTokenRequest, db: Session = Depends(get_db)):
     db.commit()
     return success_response(
         message="Token refreshed successfully",
-        data=tokens,
-    )
+        data=tokens)
 
 
 @router.post("/logout")
@@ -149,8 +135,7 @@ def logout(data: LogoutRequest, db: Session = Depends(get_db)):
         db.query(RefreshToken)
         .filter(RefreshToken.token_hash == token_hash)
         .with_for_update()
-        .first()
-    )
+        .first())
     if not stored:
         raise HTTPException(status_code=401, detail="Invalid refresh token")
     if stored.revoked_at is not None:
@@ -158,27 +143,3 @@ def logout(data: LogoutRequest, db: Session = Depends(get_db)):
     stored.revoked_at = datetime.now(UTC)
     db.commit()
     return success_response(message="Logout successful", data={})
-
-
-@router.patch("/users/{user_id}/role")
-def update_user_role(
-    user_id: int,
-    data: RoleUpdateRequest,
-    db: Session = Depends(get_db),
-    _actor: User = Depends(get_current_super_admin),
-):
-    user = db.query(User).filter(User.id == user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    role = db.query(Role).filter(
-        Role.id == data.role_id, Role.is_active.is_(True)
-    ).first()
-    if not role:
-        raise HTTPException(status_code=400, detail="Invalid or inactive role_id")
-    user.role_id = role.id
-    db.commit()
-    db.refresh(user)
-    return success_response(
-        message="User role updated successfully",
-        data=_user_data(user),
-    )

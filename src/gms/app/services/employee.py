@@ -1,12 +1,6 @@
 from fastapi import HTTPException
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-
-from gms.app.common.pagination import (
-    PaginationParams,
-    paginate_query,
-    paginated_response,
-)
+from gms.app.common.pagination import PaginationParams, paginate_query, paginated_response
 from gms.app.common.response import success_response
 from gms.app.dependencies.auth import hash_password
 from gms.app.models.department import Department
@@ -30,8 +24,7 @@ def create_employee(db: Session, employee: EmployeeCreate):
     existing_code = (
         db.query(Employee)
         .filter(Employee.employee_code == employee.employee_code)
-        .first()
-    )
+    ).first()
     if existing_code:
         raise HTTPException(status_code=409, detail="Employee code already exists")
 
@@ -42,16 +35,17 @@ def create_employee(db: Session, employee: EmployeeCreate):
         if existing_phone:
             raise HTTPException(status_code=409, detail="Phone number already exists")
 
-    department = (
-        db.query(Department).filter(Department.id == employee.department_id).first()
-    )
+    department = db.query(Department).filter(
+        Department.id == employee.department_id
+        ).first()
 
     if not department:
         raise HTTPException(status_code=404, detail="Department Not Found")
 
-    designation = (
-        db.query(Designation).filter(Designation.id == employee.designation_id).first()
-    )
+    designation = db.query(Designation).filter(
+        Designation.id == employee.designation_id
+        ).first()
+    
     if not designation:
         raise HTTPException(status_code=404, detail="Designation Not Found")
 
@@ -81,7 +75,7 @@ def create_employee(db: Session, employee: EmployeeCreate):
 
     try:
         db.commit()
-    except IntegrityError:
+    except Exception:
         db.rollback()
         raise HTTPException(status_code=409, detail="Employee or user already exists")
 
@@ -89,21 +83,17 @@ def create_employee(db: Session, employee: EmployeeCreate):
 
     return success_response(message="Employee created Successfully", data=new_employee)
 
-
 def get_employee(db: Session, employee_id: int):
 
-    employee = (
-        db.query(Employee)
-        .filter(Employee.id == employee_id, Employee.is_active == True)
-        .first()
-    )
+    employee = db.query(Employee).filter(
+        Employee.id == employee_id, 
+        Employee.is_active == True
+        ).first
 
     if not employee:
         raise HTTPException(status_code=404, detail="Employee Not Found")
 
-    return success_response(
-        message="Employee retrieved successfully", data=employee, status_code=200
-    )
+    return success_response(message="Employee retrieved successfully", data=employee, status_code=200)
 
 
 def get_all_employee(db: Session, pagination: PaginationParams):
@@ -111,17 +101,12 @@ def get_all_employee(db: Session, pagination: PaginationParams):
     employees, total = paginate_query(query, pagination)
     result = paginated_response(employees, total, pagination)
 
-    return success_response(
-        message="Employees retrieved successfully", data=result, status_code=200
-    )
-
+    return success_response(message="Employees retrieved successfully", data=result, status_code=200)
 
 def update_employee(db: Session, employee_id: int, employee_date: EmployeeUpdate):
-    employee = (
-        db.query(Employee)
-        .filter(Employee.id == employee_id, Employee.is_active == True)
-        .first()
-    )
+    employee =db.query(Employee).filter(
+        Employee.id == employee_id, Employee.is_active == True
+        ).first()
 
     if not employee:
         raise HTTPException(status_code=404, detail="Employee Not Found")
@@ -129,41 +114,32 @@ def update_employee(db: Session, employee_id: int, employee_date: EmployeeUpdate
     update_data = employee_date.model_dump(exclude_unset=True)
 
     if "email" in update_data:
-        existing_email = (
-            db.query(Employee)
-            .filter(Employee.email == update_data["email"], Employee.id != employee_id)
-            .first()
-        )
+        existing_email = db.query(Employee).filter(
+            Employee.email == update_data["email"], Employee.id != employee_id
+            ).first()
 
         if existing_email:
             raise HTTPException(status_code=400, detail="Email already exists")
 
     if update_data.get("phone"):
-        existing_phone = (
-            db.query(Employee)
-            .filter(Employee.phone == update_data["phone"], Employee.id != employee_id)
-            .first()
-        )
+        existing_phone = db.query(Employee).filter(
+            Employee.phone == update_data["phone"], Employee.id != employee_id
+            ).first()
 
         if existing_phone:
             raise HTTPException(status_code=400, detail="Phone number already exists")
 
     if "department_id" in update_data:
-        department = (
-            db.query(Department)
-            .filter(Department.id == update_data["department_id"])
-            .first()
-        )
+        department = db.query(Department).filter(
+            Department.id == update_data["department_id"]).first()
 
         if not department:
             raise HTTPException(status_code=404, detail="Department not found")
 
     if "designation_id" in update_data and update_data["designation_id"] is not None:
-        designation = (
-            db.query(Designation)
-            .filter(Designation.id == update_data["designation_id"])
-            .first()
-        )
+        designation = db.query(Designation).filter(
+            Designation.id == update_data["designation_id"]
+            ).first()
 
         if not designation:
             raise HTTPException(status_code=404, detail="Designation Not Found")
@@ -172,6 +148,7 @@ def update_employee(db: Session, employee_id: int, employee_date: EmployeeUpdate
         role = db.query(Role).filter(
             Role.id == update_data["role_id"], Role.is_active.is_(True)
         ).first()
+        
         if not role:
             raise HTTPException(status_code=400, detail="Invalid or inactive role_id")
 
@@ -188,13 +165,10 @@ def update_employee(db: Session, employee_id: int, employee_date: EmployeeUpdate
 
     return success_response(message="Employee retrieved successfully", data=employee)
 
-
 def deactivate_employee(db: Session, employee_id: int):
-    employee = (
-        db.query(Employee)
-        .filter(Employee.id == employee_id, Employee.is_active == True)
-        .first()
-    )
+    employee = db.query(Employee).filter(
+        Employee.id == employee_id, Employee.is_active == True
+        ).first()
 
     if not employee:
         raise HTTPException(status_code=404, detail="Employee Not Found")
@@ -204,7 +178,6 @@ def deactivate_employee(db: Session, employee_id: int):
     db.refresh(employee)
 
     return success_response(message="Employee is successfullu Deactive", data=employee)
-
 
 def activate_employee(db: Session, employee_id: int):
     employee = db.query(Employee).filter(Employee.id == employee_id).first()
@@ -216,6 +189,4 @@ def activate_employee(db: Session, employee_id: int):
     db.commit()
     db.refresh(employee)
 
-    return success_response(
-        message="Employee activated successfully", data=employee, status_code=200
-    )
+    return success_response(message="Employee activated successfully", data=employee, status_code=200)
