@@ -7,7 +7,7 @@ from app.models.user import User
 from app.schemas.product import ProductCreate, ProductUpdate, ProductCreateResponse, ProductDeleteResponse, ProductListResponse
 from app.services.product import activate_product, get_all_product, get_product, create_product, update_product, deactivate_product
 
-router = APIRouter(prefix="/products", tags=["Products Management"])
+router = APIRouter(prefix="/products", tags=["Product's"])
 
 @router.post("/", status_code=201, response_model=ProductCreateResponse)
 

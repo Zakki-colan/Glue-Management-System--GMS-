@@ -12,7 +12,7 @@ DEPARTMENT_MANAGE_ROLES = permissions.DEPARTMENT_MANAGE_ROLES
 
 from app.services.department import activate_department, create_department, deactivate_department, get_all_departments, get_department, update_department
 
-router = APIRouter(prefix="/departments", tags=["Departments"])
+router = APIRouter(prefix="/departments", tags=["Department's"])
 
 
 @router.post("/", status_code=201, response_model=DepartmentCreateResponse)

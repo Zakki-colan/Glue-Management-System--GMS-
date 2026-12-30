@@ -6,7 +6,7 @@ from app.permissions import ROLE_CREATE_ROLES, ROLE_UPDATE_ROLES
 from app.schemas.role import RoleCreate, RoleCreateResponse, RoleListResponse, RoleUpdate
 from app.services.role import create_role, deactivate_role, get_all_roles, get_role_by_id, update_role
 
-router = APIRouter(prefix="/roles", tags=["Role Management"])
+router = APIRouter(prefix="/roles", tags=["Role's"])
 
 @router.post("/", response_model=RoleCreateResponse)
 

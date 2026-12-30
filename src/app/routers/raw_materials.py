@@ -11,7 +11,7 @@ from app.services.raw_material import activate_raw_material, create_raw_material
 RawMaterialListResponse = APIResponse[PaginatedResponse[RawMaterialResponse]]
 RawMaterialItemResponse = APIResponse[RawMaterialResponse]
 
-router = APIRouter(prefix="/raw-materials", tags=["Raw Material Management"])
+router = APIRouter(prefix="/raw-materials", tags=["Raw Material's"])
 
 @router.post("/", response_model=RawMaterialItemResponse,status_code=201)
 

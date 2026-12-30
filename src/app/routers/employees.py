@@ -12,7 +12,7 @@ EMPLOYEE_MANAGE_ROLES = ("admin", "hr")
 EMPLOYEE_VIEW_ROLES = (*EMPLOYEE_MANAGE_ROLES, "employee")
 
 EMPLOYEE_ADMIN_ROLES = ("admin",)
-router = APIRouter(prefix="/employees", tags=["employees"])
+router = APIRouter(prefix="/employees", tags=["Employee's"])
 
 
 @router.post("/", response_model=EmployeeCreateResponse, status_code=201)

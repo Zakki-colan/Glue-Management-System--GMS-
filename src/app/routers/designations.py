@@ -10,7 +10,7 @@ from app.services.designation import activate_designation, create_designation, d
 
 DESIGNATION_MANAGE_ROLES = getattr(permissions, "DESIGNATION_MANAGE_ROLES", ("admin",))
 
-router = APIRouter(prefix="/designation", tags=["Designation"])
+router = APIRouter(prefix="/designation", tags=["Designation's"])
 
 
 @router.post("/", status_code=201, response_model=DesignationCreateResponse)

@@ -6,7 +6,7 @@ from app.common.pagination import pagination_params
 from app.schemas.supplier import SupplierCreate, SupplierUpdate, SupplierCreateResponse, SupplierListResponse, SupplierDeleteResponse, SupplierMaterialCreate, SupplierMaterialResponseBody, SupplierMaterialListResponse
 from app.services.supplier import create_supplier, get_supplier, get_all_suppliers, update_supplier, deactivate_supplier, activate_supplier, add_material_to_supplier, get_supplier_materials, remove_material_from_supplier
 
-router = APIRouter(prefix="/supplier", tags=["Supplier Management"])
+router = APIRouter(prefix="/supplier", tags=["Supplier's"])
 
 @router.post("/", response_model=SupplierCreateResponse, status_code=201)
 
