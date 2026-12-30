@@ -1,6 +1,6 @@
 from sqlalchemy import text
 
-from gms.app.config.database import engine
+from app.config.database import engine
 
 try:
     with engine.connect() as connection:
