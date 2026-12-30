@@ -33,12 +33,6 @@ class LoginResponse(BaseModel):
     token_type: str = "bearer"
 
 
-class RegisterRequest(BaseModel):
-    username: str = Field(min_length=2, max_length=70)
-    password: str = Field(min_length=4, max_length=50)
-    role_id: int = Field(gt=0)
-
-
 class RoleUpdateRequest(BaseModel):
     role_id: int = Field(gt=0)
 

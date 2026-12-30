@@ -7,7 +7,6 @@ from sqlalchemy.orm import Session
 from gms.app.common.response import success_response
 from gms.app.dependencies.auth import (
     create_access_token,
-    hash_password,
     verify_password,
 )
 from gms.app.dependencies.database import get_db
@@ -16,14 +15,12 @@ from gms.app.models.refresh_token import RefreshToken
 from gms.app.models.role import Role
 from gms.app.models.user import User
 from gms.app.permissions.dependencies import (
-    get_current_admin,
     get_current_super_admin,
 )
 from gms.app.schemas.auth import (
     LoginRequest,
     LogoutRequest,
     RefreshTokenRequest,
-    RegisterRequest,
     RoleUpdateRequest,
 )
 from gms.app.config.settings import settings
@@ -161,40 +158,6 @@ def logout(data: LogoutRequest, db: Session = Depends(get_db)):
     stored.revoked_at = datetime.now(UTC)
     db.commit()
     return success_response(message="Logout successful", data={})
-
-
-@router.post("/register", status_code=201)
-def register(
-    data: RegisterRequest,
-    db: Session = Depends(get_db),
-    actor: User = Depends(get_current_admin),
-):
-    role = db.query(Role).filter(
-        Role.id == data.role_id, Role.is_active.is_(True)
-    ).first()
-    if not role:
-        raise HTTPException(status_code=400, detail="Invalid or inactive role_id")
-    if role.role_name.casefold() != "employee" and actor.role.role_name.casefold() != "super_admin":
-        raise HTTPException(
-            status_code=403,
-            detail="Only a Super Admin can register a user with this role",
-        )
-    if db.query(User).filter(User.username.ilike(data.username)).first():
-        raise HTTPException(status_code=409, detail="Username already exists")
-    user = User(
-        username=data.username,
-        password_hash=hash_password(data.password),
-        role_id=role.id,
-        employee_id=None,
-    )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return success_response(
-        message="User registered successfully",
-        data=_user_data(user),
-        status_code=201,
-    )
 
 
 @router.patch("/users/{user_id}/role")
