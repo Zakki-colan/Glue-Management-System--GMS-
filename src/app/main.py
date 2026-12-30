@@ -14,7 +14,7 @@ from app.routers.suppliers import router as supplier_router
 app = FastAPI(
     title="Glue Management System",
     version="1.0.0",
-    description="Backend API for Glue Management System",)
+    description="Backend API for Glue Management System")
 
 app.include_router(auth_router)
 app.include_router(employees_router)
@@ -31,7 +31,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
     return JSONResponse(
         status_code=exc.status_code,
         content=error_response(message=message, status_code=exc.status_code),
-        headers=exc.headers,)
+        headers=exc.headers)
 
 
 @app.exception_handler(RequestValidationError)
