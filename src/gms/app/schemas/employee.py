@@ -93,6 +93,34 @@ class EmployeeUpdate(BaseModel):
         return valid_hire_date(value) if value is not None else None
 
 
+class EmployeeSelfUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    first_name: str | None = Field(default=None, min_length=1, max_length=80)
+    last_name: str | None = Field(default=None, min_length=1, max_length=80)
+    email: str | None = Field(default=None, max_length=130)
+    phone: str | None = Field(default=None, pattern=r"\+?[0-9]{7,15}")
+
+    @field_validator("first_name", "last_name")
+    @classmethod
+    def validate_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        return clean_text(value, "name", max_length=80)
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        return valid_email(value)
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, value: str | None) -> str | None:
+        return valid_phone(value)
+
+
 class EmployeeResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

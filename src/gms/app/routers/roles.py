@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from gms.app.dependencies.auth import get_current_user, require_roles
 from gms.app.dependencies.database import get_db
+from gms.app.permissions import ROLE_CREATE_ROLES, ROLE_UPDATE_ROLES
 from gms.app.schemas.role import (
     RoleCreate,
     RoleCreateResponse,
@@ -20,7 +21,7 @@ router = APIRouter(prefix="/roles", tags=["Role Management"])
 
 @router.post("/", response_model=RoleCreateResponse)
 
-def create_new_role( data: RoleCreate, db: Session = Depends(get_db), current_user=Depends(require_roles( "ADMIN", "SUPER_ADMIN"))):
+def create_new_role( data: RoleCreate, db: Session = Depends(get_db), current_user=Depends(require_roles(*ROLE_CREATE_ROLES))):
     return create_role(db, data)
 
 
@@ -38,11 +39,11 @@ def get_role(role_id: int, db: Session = Depends(get_db), current_user=Depends(g
 
 @router.put("/{role_id}", response_model=RoleCreateResponse)
 
-def update_existing_role( role_id: int, data: RoleUpdate, db: Session = Depends(get_db), current_user=Depends(require_roles("SUPER_ADMIN"))):
+def update_existing_role( role_id: int, data: RoleUpdate, db: Session = Depends(get_db), current_user=Depends(require_roles(*ROLE_UPDATE_ROLES))):
     return update_role(db, role_id, data)
 
 
 @router.patch("/{role_id}/deactivate", response_model=RoleCreateResponse)
 
-def deactivate_existing_role( role_id: int, db: Session = Depends(get_db), current_user=Depends(require_roles("SUPER_ADMIN"))):
+def deactivate_existing_role( role_id: int, db: Session = Depends(get_db), current_user=Depends(require_roles(*ROLE_UPDATE_ROLES))):
     return deactivate_role(db, role_id)

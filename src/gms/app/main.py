@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from gms.app.common.response import error_response
@@ -28,6 +29,20 @@ async def http_exception_handler(request: Request, exc: HTTPException):
         status_code=exc.status_code,
         content=error_response(message=message, status_code=exc.status_code),
         headers=exc.headers,
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    request: Request, exc: RequestValidationError
+):
+    return JSONResponse(
+        status_code=422,
+        content=error_response(
+            message="Validation error",
+            status_code=422,
+            data=exc.errors(),
+        ),
     )
 
 

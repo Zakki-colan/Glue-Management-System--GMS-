@@ -3,6 +3,10 @@ from sqlalchemy.orm import Session
 from gms.app.common.pagination import PaginationParams, pagination_params
 from gms.app.dependencies.auth import require_roles
 from gms.app.dependencies.database import get_db
+from gms.app.permissions import (
+    DEPARTMENT_ADMIN_ROLES,
+    DEPARTMENT_MANAGE_ROLES,
+)
 from gms.app.models.user import User
 from gms.app.schemas.department import (
     DepartmentCreate,
@@ -26,7 +30,7 @@ router = APIRouter(prefix="/departments", tags=["Departments"])
 @router.post("/", status_code=201, response_model=DepartmentCreateResponse)
 def create_department_route(
     department: DepartmentCreate, db: Session = Depends(get_db),
-    user: User = Depends(require_roles("admin", "manager")),):
+    user: User = Depends(require_roles(*DEPARTMENT_MANAGE_ROLES)),):
 
     return create_department(db, department)
 
@@ -44,18 +48,18 @@ def get_department_route( department_id: int, db: Session = Depends(get_db)):
 
 @router.put("/{department_id}", response_model=DepartmentCreateResponse)
 def update_department_route( department_id: int, department: DepartmentUpdate,
-    db: Session = Depends(get_db), user: User = Depends(require_roles("admin", "manager")),):
+    db: Session = Depends(get_db), user: User = Depends(require_roles(*DEPARTMENT_MANAGE_ROLES)),):
 
     return update_department(db, department_id, department_data=department)
 
 
 @router.delete("/{department_id}", response_model=DepartmentDeleteResponse)
-def deactivate_department_route( department_id: int, db: Session = Depends(get_db), user: User = Depends(require_roles("admin"))):
+def deactivate_department_route( department_id: int, db: Session = Depends(get_db), user: User = Depends(require_roles(*DEPARTMENT_ADMIN_ROLES))):
 
     return deactivate_department(db, department_id)
 
 
 @router.put("/{department_id}/activate", response_model=DepartmentCreateResponse)
-def activate_department_route( department_id: int, db: Session = Depends(get_db), user: User = Depends(require_roles("admin"))):
+def activate_department_route( department_id: int, db: Session = Depends(get_db), user: User = Depends(require_roles(*DEPARTMENT_ADMIN_ROLES))):
 
     return activate_department(db, department_id)
