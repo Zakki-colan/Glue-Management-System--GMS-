@@ -10,7 +10,7 @@ from app.common.response import success_response
 def create_supplier(db: Session, supplier_data: SupplierCreate):
     
     existing_supplier = db.query(Supplier).filter(
-        Supplier.supplier_code == supplier_data.supplier_code
+        Supplier.supplier_name == supplier_data.supplier_name
     ).first()
     
     if existing_supplier:

@@ -2,26 +2,18 @@ from datetime import date
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.common.pagination import PaginatedResponse
 from app.common.response import APIResponse
-from app.common.validation import (
-    clean_text,
-    valid_email,
-    valid_hire_date,
-    valid_phone,
-)
+from app.common.validation import clean_text, valid_email, valid_hire_date, valid_phone
 
 
 class EmployeeDepartmentResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
     id: int
-    name: str = Field(
-        validation_alias="department_name",
-        serialization_alias="name",
-    )
+    name: str = Field(validation_alias="department_name", serialization_alias="name")
 
 
 class EmployeeCreate(BaseModel):
-    employee_code: str = Field(min_length=1, max_length=35)
+    
     first_name: str = Field(min_length=1, max_length=80)
     last_name: str = Field(min_length=1, max_length=80)
     email: str = Field(max_length=130)
@@ -32,10 +24,6 @@ class EmployeeCreate(BaseModel):
     password: str = Field(min_length=4, max_length=50)
     role_id: int = Field(gt=0)
 
-    @field_validator("employee_code")
-    @classmethod
-    def validate_employee_code(cls, value: str) -> str:
-        return clean_text(value, "employee_code", max_length=35, uppercase=True)
 
     @field_validator("first_name", "last_name")
     @classmethod
@@ -59,6 +47,7 @@ class EmployeeCreate(BaseModel):
 
 
 class EmployeeUpdate(BaseModel):
+    
     first_name: str | None = Field(default=None, min_length=1, max_length=80)
     last_name: str | None = Field(default=None, min_length=1, max_length=80)
     email: str | None = Field(default=None, max_length=130)
@@ -125,7 +114,6 @@ class EmployeeResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    employee_code: str
     first_name: str
     last_name: str
     email: str

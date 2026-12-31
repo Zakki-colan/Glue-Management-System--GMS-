@@ -8,7 +8,6 @@ class Product(Base, TimestampMixin):
     __tablename__ = "products"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    product_code: Mapped[str] = mapped_column(String(35), unique=True, nullable=False)
     product_name: Mapped[str] = mapped_column(String(120), nullable=False)
     category: Mapped[str] = mapped_column(String(80), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -21,9 +20,6 @@ class Product(Base, TimestampMixin):
     def validate_id(self, _key, value):
         return positive_int(value, "id", nullable=True)
 
-    @validates("product_code")
-    def validate_product_code(self, _key, value):
-        return clean_text(value, "product_code", max_length=35, uppercase=True)
 
     @validates("product_name", "category", "packaging_unit")
     def validate_text_fields(self, key, value):

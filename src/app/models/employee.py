@@ -9,7 +9,6 @@ class Employee(Base, TimestampMixin):
     __tablename__ = "employees"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    employee_code: Mapped[str] = mapped_column(String(35), unique=True, nullable=False)
     first_name: Mapped[str] = mapped_column(String(80), nullable=False)
     last_name: Mapped[str] = mapped_column(String(80), nullable=False)
     email: Mapped[str] = mapped_column(String(130), unique=True, nullable=False)
@@ -30,9 +29,6 @@ class Employee(Base, TimestampMixin):
     def validate_id(self, _key: str, value: int | None) -> int | None:
         return positive_int(value, "id", nullable=True)
 
-    @validates("employee_code")
-    def validate_employee_code(self, _key: str, value: str) -> str:
-        return clean_text(value, "employee_code", max_length=35, uppercase=True)
 
     @validates("first_name", "last_name")
     def validate_name(self, key: str, value: str) -> str:

@@ -21,13 +21,6 @@ def create_employee(db: Session, employee: EmployeeCreate):
     if existing_email:
         raise HTTPException(status_code=409, detail="Employee email already exists")
 
-    existing_code = (
-        db.query(Employee)
-        .filter(Employee.employee_code == employee.employee_code)
-    ).first()
-    if existing_code:
-        raise HTTPException(status_code=409, detail="Employee code already exists")
-
     if employee.phone:
         existing_phone = (
             db.query(Employee).filter(Employee.phone == employee.phone).first()
@@ -50,7 +43,6 @@ def create_employee(db: Session, employee: EmployeeCreate):
         raise HTTPException(status_code=404, detail="Designation Not Found")
 
     new_employee = Employee(
-        employee_code=employee.employee_code,
         first_name=employee.first_name,
         last_name=employee.last_name,
         email=employee.email,

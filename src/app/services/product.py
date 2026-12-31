@@ -7,14 +7,13 @@ from app.schemas.product import ProductCreate, ProductUpdate
 
 def create_product(db:Session, data: ProductCreate):
     existing_product = db.query(Product).filter(
-        Product.product_code == data.product_code
+        Product.product_name == data.product_name
     ).first()
     
     if existing_product:
         raise HTTPException(status_code=409, detail="Product Code is already exists")
     
     new_product = Product(
-        product_code = data.product_code,
         product_name = data.product_name,
         category = data.category,
         description = data.description,

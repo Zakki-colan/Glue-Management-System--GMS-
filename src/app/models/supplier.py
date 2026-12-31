@@ -10,7 +10,6 @@ class Supplier(Base, TimestampMixin):
     __tablename__ = "suppliers"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    supplier_code: Mapped[str] = mapped_column(String(35), unique=True, nullable=False)
     supplier_name: Mapped[str] = mapped_column(String(120), nullable=False)
     contact_person: Mapped[str | None] = mapped_column(String(100), nullable=True)
     email: Mapped[str | None] = mapped_column(String(120), nullable=True)
@@ -24,9 +23,6 @@ class Supplier(Base, TimestampMixin):
 
     material_links: Mapped[list["SupplierMaterial"]] = relationship("SupplierMaterial",back_populates="supplier",cascade="all, delete-orphan")
 
-    @validates("supplier_code")
-    def validate_supplier_code(self, key, value):
-        return clean_text(value, "Supplier code", max_length=35, uppercase=True)
 
     @validates("supplier_name")
     def validate_supplier_name(self, key, value):

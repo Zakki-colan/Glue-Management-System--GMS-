@@ -35,16 +35,14 @@ async def http_exception_handler(request: Request, exc: HTTPException):
 
 
 @app.exception_handler(RequestValidationError)
-async def validation_exception_handler(
-    request: Request, exc: RequestValidationError
-):
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
     return JSONResponse(
         status_code=422,
         content=error_response(
             message="Validation error",
             status_code=422,
             data=exc.errors(),
-        ),
+        )
     )
 
 @app.get("/")

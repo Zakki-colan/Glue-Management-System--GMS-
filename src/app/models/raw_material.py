@@ -13,7 +13,6 @@ class RawMaterial(Base, TimestampMixin):
     __tablename__ = "raw_material"
     
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    material_code: Mapped[str] = mapped_column(String(35), unique=True, nullable=False)
     material_name: Mapped[str] = mapped_column(String(100), nullable=False)
     category: Mapped[str] = mapped_column(String(100), nullable=False)
     unit: Mapped[str] = mapped_column(String(60), nullable=False)
@@ -31,13 +30,6 @@ class RawMaterial(Base, TimestampMixin):
     def validate_id(self, _key, value):
         return positive_int(value, "id", nullable=True)
 
-    @validates("material_code")
-    def validate_material_code(self, _key, value):
-        return clean_text(
-            value,
-            "material_code",
-            max_length=35,
-            uppercase=True)
 
     @validates("material_name", "category", "unit")
     def validate_text_fields(self, key, value):

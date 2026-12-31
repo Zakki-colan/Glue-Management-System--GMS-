@@ -7,7 +7,6 @@ from app.common.pagination import PaginatedResponse
 
 class SupplierCreate(BaseModel):
     
-    supplier_code: str = Field(min_length=1, max_length=35)
     supplier_name: str = Field(min_length=1, max_length=120)
     contact_person: str | None = None
     email: str | None = None
@@ -18,11 +17,7 @@ class SupplierCreate(BaseModel):
     country: str | None = None
     payment_terms: str | None = None
 
-    @field_validator("supplier_code")
-    @classmethod
-    def validate_code(cls, value):
-        return clean_text(value, "Supplier code", max_length=35, uppercase=True)
-
+    
     @field_validator("supplier_name")
     @classmethod
     def validate_name(cls, value):
@@ -83,7 +78,6 @@ class SupplierResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    supplier_code: str
     supplier_name: str
     contact_person: str | None
     email: str | None
@@ -98,15 +92,9 @@ class SupplierResponse(BaseModel):
 
 class SupplierMaterialCreate(BaseModel):
     raw_material_id: int = Field(gt=0)
-    supplier_material_code: str | None = Field(default=None, max_length=50)
     unit_price: Decimal = Field(default=Decimal("0.00"), ge=0)
     lead_time_days: int = Field(default=0, ge=0)
     is_preferred: bool = False
-
-    @field_validator("supplier_material_code")
-    @classmethod
-    def validate_material_code(cls, value):
-        return clean_optional_text(value, "Supplier material code")
 
 
 class SupplierMaterialResponse(BaseModel):
@@ -115,7 +103,6 @@ class SupplierMaterialResponse(BaseModel):
     id: int
     supplier_id: int
     raw_material_id: int
-    supplier_material_code: str | None
     unit_price: Decimal
     lead_time_days: int
     is_preferred: bool

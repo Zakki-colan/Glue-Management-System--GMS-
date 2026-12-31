@@ -8,14 +8,13 @@ from app.schemas.raw_material import RawMaterialCreate, RawMaterialUpdate
 
 def create_raw_material(db: Session, data: RawMaterialCreate):
     existing_material = db.query(RawMaterial).filter(
-        RawMaterial.material_code == data.material_code
+        RawMaterial.material_name == data.material_name
     ).first()
 
     if existing_material:
         raise HTTPException(status_code=409, detail="Raw material code already exists")
 
     new_material = RawMaterial(
-        material_code=data.material_code,
         material_name=data.material_name,
         category=data.category,
         unit=data.unit,

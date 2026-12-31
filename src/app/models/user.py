@@ -17,9 +17,7 @@ class User(Base, TimestampMixin):
     employee_id: Mapped[int | None] = mapped_column(ForeignKey("employees.id"), unique=True, nullable=True )
 
     role: Mapped[Role] = relationship("Role", back_populates="users")
-    refresh_tokens = relationship(
-        "RefreshToken", back_populates="user", cascade="all, delete-orphan"
-    )
+    refresh_tokens = relationship("RefreshToken", back_populates="user", cascade="all, delete-orphan")
 
     @validates("id")
     def validate_id(self, _key: str, value: int | None) -> int | None:
